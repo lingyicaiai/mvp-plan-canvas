@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MVP Plan Canvas</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 0; background: #0b1020; color: #e6ecff; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px; }
+    h1 { margin: 0 0 8px; }
+    .muted { color: #9fb0e0; }
+    textarea, input, select { width: 100%; box-sizing: border-box; border: 1px solid #2a3765; border-radius: 10px; padding: 10px; background: #101835; color: #e6ecff; }
+    textarea { min-height: 100px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .card { background: #121a3a; border: 1px solid #24305d; border-radius: 14px; padding: 14px; }
+    button { margin-top: 12px; background: #4f7cff; color: white; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; }
+    pre { white-space: pre-wrap; background:#0f1733; border:1px solid #2a3765; padding:12px; border-radius:10px; }
+    @media (max-width: 760px){ .grid { grid-template-columns: 1fr; }}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>MVP Plan Canvas</h1>
+    <p class="muted">把“我想做个工具”快速拆成 90 分钟可交付 MVP 计划（纯前端离线版）。</p>
+
+    <div class="grid">
+      <div class="card">
+        <label>目标用户与场景</label>
+        <textarea id="audience" placeholder="例：独立开发者，需要快速整理热点选题并产出发布素材"></textarea>
+        <label>核心痛点（一句话）</label>
+        <input id="pain" placeholder="例：每天找选题很慢，且难评估是否值得做" />
+        <label>最小功能（逗号分隔）</label>
+        <input id="features" placeholder="例：趋势抓取,机会打分,一键导出README" />
+        <label>可用约束</label>
+        <select id="constraint">
+          <option>90分钟开发</option>
+          <option>4小时开发</option>
+          <option>1天开发</option>
+        </select>
+        <button id="gen">生成计划</button>
+      </div>
+
+      <div class="card">
+        <h3>输出</h3>
+        <pre id="out">点击“生成计划”</pre>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    $('gen').addEventListener('click', () => {
+      const audience = $('audience').value.trim() || '目标用户未填写';
+      const pain = $('pain').value.trim() || '痛点未填写';
+      const features = $('features').value.split(',').map(s=>s.trim()).filter(Boolean);
+      const constraint = $('constraint').value;
+      const must = features.length ? features : ['输入表单', '结果展示', '本地导出'];
+
+      const phases = [
+        '0-15分钟：定义输入/输出 + 页面骨架',
+        '15-45分钟：实现核心逻辑（规则化拆解）',
+        '45-70分钟：结果模板与边界处理',
+        '70-90分钟：README + 部署'
+      ];
+
+      const txt = `【MVP一句话】\n为「${audience}」提供一个「${pain}」的快速解决工具。\n\n【范围】\n- 必做：${must.slice(0,3).join('、')}\n- 不做：登录系统、付费能力、复杂后端\n\n【90分钟开发切分】\n${phases.map(p=>`- ${p}`).join('\n')}\n\n【验收标准】\n- 3步内完成一次输出\n- 页面可直接部署静态站点\n- README 包含用途、限制、下一步\n\n【发布文案种子】\n- 以前我总在需求定义阶段卡住，现在 90 分钟就能跑通一个可验证 MVP。\n- 这个小工具把想法直接拆成可执行清单，适合热点快启项目。`;
+
+      $('out').textContent = txt;
+    });
+  </script>
+</body>
+</html>
